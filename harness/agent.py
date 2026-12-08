@@ -1,25 +1,21 @@
+
 import os
+import time
 from dotenv import load_dotenv
 from openai import OpenAI
 
 load_dotenv()
 
-# Decide which backend to use based on which key is set in .env.
-# This is a configuration-time choice — change .env, not code.
-if os.getenv("KIMI_API_KEY"):
-    MODEL = "kimi-k2.6"
-    client = OpenAI(
-        api_key=os.getenv("KIMI_API_KEY"),
-        base_url=os.getenv("KIMI_BASE_URL"),
-    )
-    # K2.6 supports thinking and non-thinking modes. We disable thinking
-    # to keep response shape identical to OpenAI — no reasoning_content
-    # to handle, no preservation requirements in multi-turn dispatch.
-    EXTRA_BODY = {"thinking": {"type": "disabled"}}
-else:
-    MODEL = "gpt-4o-mini"
-    client = OpenAI()  # Reads OPENAI_API_KEY from environment, default base URL.
-    EXTRA_BODY = {}
+# Configure the local LLM via LM Studio.
+MODEL = os.getenv("LOCAL_MODEL")
+
+client = OpenAI(
+    api_key=os.getenv("LOCAL_API_KEY", "lm-studio"),
+    base_url=os.getenv("LOCAL_BASE_URL", "http://localhost:1234/v1")
+)
+
+EXTRA_BODY = {}
+
 
 def run():
     """Run the agent's conversation loop until the user quits."""
@@ -51,20 +47,29 @@ def run():
         })
 
         # 4. Call the model with the full conversation so far
+        request_started_at = time.perf_counter()
         response = client.chat.completions.create(
             model=MODEL,
             messages=messages,
             extra_body=EXTRA_BODY
         )
+        response_received_at = time.perf_counter()
+        processing_time = response_received_at - request_started_at
 
         # 5. Extract the assistant's reply
         assistant_message = response.choices[0].message.content
 
         # 6. Append the assistant's reply to the history
-        messages.append({"role": "assistant", "content": assistant_message})
+        messages.append({
+            "role": "assistant",
+            "content": assistant_message
+        })
 
         # 7. Show the user
-        print(f"\nagent > {assistant_message}\n")
+        print(
+            f"\nagent > [Tempo di elaborazione: {processing_time:.2f} secondi]\n"
+            f"{assistant_message}\n"
+        )
 
 
 if __name__ == "__main__":
