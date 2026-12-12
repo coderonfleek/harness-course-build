@@ -18,16 +18,16 @@ the workspace root. Prefer reading and writing real files over describing them i
 def run():
     """Run the agent's conversation loop until the user quits."""
 
+    # The conversation history. This is the entire memory of the agent.
+    # Every turn, we append to it and send the whole thing to the model.
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+
     selected = select_model()
     if selected is None:
         print("Goodbye.")
         return
 
     client, model = selected
-
-    # The conversation history. This is the entire memory of the agent.
-    # Every turn, we append to it and send the whole thing to the model.
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
     print("Agent ready. Type 'quit' or 'exit' to leave.\n")
 
@@ -89,7 +89,7 @@ def run():
 
         # By here, `message` is the model's final text response for this turn —
         # either from the first call (no tools needed) or the second (after dispatch).
-        assistant_text = message.content
+        assistant_text = message.content or "(no text response — used tools only)"
         messages.append({"role": "assistant", "content": assistant_text})
 
         processing_time = time.perf_counter() - request_started_at

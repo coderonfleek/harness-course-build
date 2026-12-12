@@ -18,6 +18,8 @@ try {
     }
     $marker = Invoke-CourseGit log --first-parent -1 --grep='^Course-Lesson: ' --format='%(trailers:key=Course-Lesson,valueonly)'
     $base = ($marker -join '').Trim()
+    # learning initially integrated 03-02 manually.
+    if (!$base) { $base = 'e75db6fdae6ae5f33c92f2202813cff7fda45ae5' }
     if ($base -notmatch '^[a-f0-9]{40}$') { throw 'Riferimento alla lezione corrente mancante.' }
     $target = @(Invoke-CourseGit branch --list "$Lesson-*" --format='%(refname:short)')
     if ($target.Count -ne 1) { throw "Lezione assente o ambigua: $Lesson" }
