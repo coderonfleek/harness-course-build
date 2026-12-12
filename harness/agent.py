@@ -1,4 +1,5 @@
 import os
+import json
 import time
 import ssl
 import httpx
@@ -6,7 +7,7 @@ import truststore
 
 from dotenv import load_dotenv
 from openai import OpenAI
-
+from harness.tools.registry import registry, Tool
 load_dotenv()
 
 EXTRA_BODY = {}
