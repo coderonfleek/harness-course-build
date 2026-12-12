@@ -1,2 +1,5 @@
 openai>=1.50.0,<2
 python-dotenv>=1.0.0
+httpx>=0.28.1,<1
+pydantic>=2,<3
+truststore>=0.10.0,<1
